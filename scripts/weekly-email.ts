@@ -2,6 +2,7 @@
 // Run: node scripts/weekly-email.ts > weekly-email.html   (Node 22.6+)
 // Recipients (from Nov 16, 2026): fedormf@gmail.com, nettaffedor@gmail.com
 // Delivery: save as a Gmail DRAFT and notify Michael; he reviews and sends himself (from Nov 16, 2026).
+// Timing: build the email ONLY when Michael drops a new weekly Quicken export — never on a schedule (from Nov 23, 2026).
 import {
   weeklyCategories, weeklyTotal, weeklyBudgetTarget, discBudget, discretionary, fixed,
   fmt, WEEK_LABEL, MONTH_LABEL, monthToDate, MONTH_PACE_PCT, paceStatus,
