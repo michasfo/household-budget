@@ -20,7 +20,7 @@ export const discretionary: Category[] = [
   { name: 'Clothing',         actual: 29358, budget: 25185 },
   { name: 'Computer',         actual: 126,   budget: 100 },
   { name: 'Dining',           actual: 17579, budget: 12735 },
-  { name: 'Gifts Given',      actual: 3423,  budget: 2282 },
+  { name: 'Gifts Given',      actual: 5223,  budget: 2282 },
   { name: 'Household',        actual: 1473,  budget: 1007 },
   { name: 'Misc',             actual: 189,   budget: 505 },
   { name: 'Movies',           actual: 9031,  budget: 6292 },
@@ -52,7 +52,7 @@ export const monthlyData = [
   { month: 'Aug', actual: 16836, budget: 15417 },
   { month: 'Sep', actual: 16551, budget: 15417 },
   { month: 'Oct', actual: 17726, budget: 15417 },
-  { month: 'Nov', actual: 11660, budget: 15417 },
+  { month: 'Nov', actual: 13460, budget: 15417 },
 ]
 
 export const allCategories = [...discretionary, ...fixed]
@@ -95,8 +95,6 @@ export interface WeeklyCategory {
 // Weekly transactions for the week of Nov 24 – Nov 30, 2026 (Mon–Sun)
 // Source: Quicken CSV export 2026-12-01
 // Vacation excluded from weekly view per household preference
-// Excluded per Michael (12/1): 11/29 PayPal $1,000 and Amazon.com $800, filed
-// under Gifts Given in Quicken but not gifts. Also removed from YTD and Nov totals.
 export const WEEK_LABEL = 'Nov 24 – Nov 30, 2026'
 const weeklyData: WeeklyCategory[] = [
   { category: 'Amazon', section: 'discretionary', transactions: [
@@ -148,6 +146,8 @@ const weeklyData: WeeklyCategory[] = [
     { date: '11/26', description: "See's Candies", amount: 90.31 },
     { date: '11/26', description: 'Pittman & Davis', amount: 40.98 },
     { date: '11/27', description: 'Jacquie Lawson', amount: 9.99 },
+    { date: '11/29', description: 'PayPal', amount: 1000.00 },
+    { date: '11/29', description: 'Amazon.com', amount: 800.00 },
   ]},
   { category: 'Groceries', section: 'fixed', transactions: [
     { date: '11/24', description: "Mollie Stone's", amount: 8.64 },
