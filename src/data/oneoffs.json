@@ -1,14 +1,21 @@
 {
- "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category.",
+ "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category. Recurring = big regular bills that are never one-offs.",
  "decisions": {
   "2026-12-06|Dermatology Medical Group|300.00": "spread",
   "2026-12-06|Quicken|107.76": "spread"
  },
  "notes": {
   "Household": "Watch repair and books put this past December's budget. Hold other household buys until January.",
-  "Subscriptions": "Check the $273.60 PayPal charge on 12/1: if it's a yearly renewal, spread it.",
+  "Subscriptions": "About $270 of this each month is Liberty Hill studio rent, which leaves roughly $300 for everything else.",
   "Gifts Given": "December is gift month. Agree a holiday gift total now.",
   "Personal Care": "The gym alone is $100 a month; the budget may be set too low.",
   "Cash": "$340 withdrawn in week one, including $150 on 12/1."
- }
+ },
+ "recurring": [
+  {
+   "payee": "PayPal",
+   "category": "Subscriptions",
+   "what": "Liberty Hill Studio monthly rent, about $250–280 depending on shared supplies"
+  }
+ ]
 }

@@ -62,7 +62,12 @@ def read(path):
                 out.append(dict(d=datetime.strptime(r[2], '%m/%d/%y').date(), c=c, a=round(amt, 2), p=clean(r[4])))
     return out, datetime.strptime(last, '%m/%d/%Y').date()
 
+# Regular monthly bills that are big but never one-offs (from oneoffs.json "recurring")
+RECURRING = json.load(open(f'{ROOT}/src/data/oneoffs.json')).get('recurring', [])
+def recurring(t):
+    return any(r['payee'].lower() == t['p'].lower() and r['category'] == t['c'] for r in RECURRING)
 def is_oneoff(t):
+    if recurring(t): return False
     return t['a'] >= ONEOFF_MIN or any(y in t['p'].lower() for y in YEARLY_PAYEES)
 def oid(t): return f"{t['d'].isoformat()}|{t['p']}|{t['a']:.2f}"
 def lbl(s, e): return f"{s:%b} {s.day} – {e:%b} {e.day}, {e.year}"

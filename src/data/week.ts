@@ -358,12 +358,12 @@ export const weekData: WeekData = {
   "Household": 110.46,
   "Movies": 103.23,
   "Personal Care": 99.95,
+  "Subscriptions": 273.6,
   "Groceries": 159.23,
   "Health Care": 99.0
  },
  "weekOneOffIds": [
   "2026-12-06|Quicken|107.76",
-  "2026-12-01|PayPal|273.60",
   "2026-12-06|Dermatology Medical Group|300.00"
  ],
  "monthEveryday": {
@@ -376,23 +376,22 @@ export const weekData: WeekData = {
   "Household": 110.46,
   "Movies": 103.23,
   "Personal Care": 99.95,
+  "Subscriptions": 273.6,
   "Groceries": 159.23,
   "Health Care": 99.0
  },
  "monthOneOffIds": [
   "2026-12-06|Quicken|107.76",
-  "2026-12-01|PayPal|273.60",
   "2026-12-06|Dermatology Medical Group|300.00"
  ],
  "recentWeeks": [
   {
    "label": "Sep 29",
-   "everyday": 120.33,
+   "everyday": 378.78,
    "oneOffIds": [
     "2026-10-05|ATM Withdrawal|487.80",
     "2026-10-02|Kino Circle|412.00",
-    "2026-10-02|Kino Circle|400.00",
-    "2026-09-30|PayPal|258.45"
+    "2026-10-02|Kino Circle|400.00"
    ]
   },
   {
@@ -411,17 +410,14 @@ export const weekData: WeekData = {
   },
   {
    "label": "Oct 20",
-   "everyday": 527.56,
-   "oneOffIds": [
-    "2026-10-23|PayPal|250.00"
-   ]
+   "everyday": 777.56,
+   "oneOffIds": []
   },
   {
    "label": "Oct 27",
-   "everyday": 1323.42,
+   "everyday": 1590.33,
    "oneOffIds": [
-    "2026-11-02|ATM Withdrawal|350.00",
-    "2026-10-27|PayPal|266.91"
+    "2026-11-02|ATM Withdrawal|350.00"
    ]
   },
   {
@@ -456,10 +452,9 @@ export const weekData: WeekData = {
   },
   {
    "label": "Dec 1",
-   "everyday": 1636.19,
+   "everyday": 1909.79,
    "oneOffIds": [
     "2026-12-06|Quicken|107.76",
-    "2026-12-01|PayPal|273.60",
     "2026-12-06|Dermatology Medical Group|300.00"
    ]
   }
@@ -500,8 +495,8 @@ export const weekData: WeekData = {
   },
   {
    "month": "Apr",
-   "everyday": 7256,
-   "oneOffs": 5644
+   "everyday": 7785,
+   "oneOffs": 5115
   },
   {
    "month": "May",
@@ -515,8 +510,8 @@ export const weekData: WeekData = {
   },
   {
    "month": "Jul",
-   "everyday": 6362,
-   "oneOffs": 3453
+   "everyday": 6625,
+   "oneOffs": 3190
   },
   {
    "month": "Aug",
@@ -525,13 +520,13 @@ export const weekData: WeekData = {
   },
   {
    "month": "Sep",
-   "everyday": 3314,
-   "oneOffs": 2699
+   "everyday": 3572,
+   "oneOffs": 2440
   },
   {
    "month": "Oct",
-   "everyday": 3779,
-   "oneOffs": 3483
+   "everyday": 4296,
+   "oneOffs": 2966
   },
   {
    "month": "Nov",
@@ -671,46 +666,6 @@ export const weekData: WeekData = {
    "decision": null
   },
   {
-   "id": "2026-09-30|PayPal|258.45",
-   "date": "9/30",
-   "iso": "2026-09-30",
-   "description": "PayPal",
-   "category": "Subscriptions",
-   "amount": 258.45,
-   "yearly": false,
-   "decision": null
-  },
-  {
-   "id": "2026-10-23|PayPal|250.00",
-   "date": "10/23",
-   "iso": "2026-10-23",
-   "description": "PayPal",
-   "category": "Subscriptions",
-   "amount": 250.0,
-   "yearly": false,
-   "decision": null
-  },
-  {
-   "id": "2026-10-27|PayPal|266.91",
-   "date": "10/27",
-   "iso": "2026-10-27",
-   "description": "PayPal",
-   "category": "Subscriptions",
-   "amount": 266.91,
-   "yearly": false,
-   "decision": null
-  },
-  {
-   "id": "2026-12-01|PayPal|273.60",
-   "date": "12/1",
-   "iso": "2026-12-01",
-   "description": "PayPal",
-   "category": "Subscriptions",
-   "amount": 273.6,
-   "yearly": false,
-   "decision": null
-  },
-  {
    "id": "2026-12-06|Dermatology Medical Group|300.00",
    "date": "12/6",
    "iso": "2026-12-06",
@@ -723,7 +678,7 @@ export const weekData: WeekData = {
  ],
  "notes": {
   "Household": "Watch repair and books put this past December's budget. Hold other household buys until January.",
-  "Subscriptions": "Check the $273.60 PayPal charge on 12/1: if it's a yearly renewal, spread it.",
+  "Subscriptions": "About $270 of this each month is Liberty Hill studio rent, which leaves roughly $300 for everything else.",
   "Gifts Given": "December is gift month. Agree a holiday gift total now.",
   "Personal Care": "The gym alone is $100 a month; the budget may be set too low.",
   "Cash": "$340 withdrawn in week one, including $150 on 12/1."
