@@ -7,37 +7,38 @@ export interface Category {
 export const MONTHS_ELAPSED = 11
 export const PRORATE_FRAC = MONTHS_ELAPSED / 12
 
-// 2027 Budget Targets from "2027 Budget Target - 185K 3.numbers"
+// 2027 Budget Targets from "2027 Budget Target - 185K 5.numbers" (realigned 12/9/2026;
+// all clothing incl. Paris now in Clothing, Vacation has no clothing line)
 // Actuals: Quicken CSV export 2026-12-07, transactions through Mon 12/7.
 // Auto, Health Care, Utilities, Home Insurance, Property Tax, Other Fixed = carried
 // forward from earlier exports plus this week's spend; the
 // weekly export omits some of their subcategories.
 export const discretionary: Category[] = [
-  { name: 'Amazon',           actual: 12265, budget: 9021 },
-  { name: 'Auto',             actual: 2654,  budget: 1992 },
-  { name: 'Cash',             actual: 11495, budget: 8030 },
-  { name: 'Charity',          actual: 2376,  budget: 1823 },
-  { name: 'Clothing',         actual: 29393, budget: 25185 },
-  { name: 'Computer',         actual: 234,   budget: 100 },
-  { name: 'Dining',           actual: 17898, budget: 12735 },
-  { name: 'Gifts Given',      actual: 5332,  budget: 2282 },
-  { name: 'Household',        actual: 1584,  budget: 1007 },
-  { name: 'Misc',             actual: 189,   budget: 505 },
-  { name: 'Movies',           actual: 9134,  budget: 6292 },
-  { name: 'Personal Care',    actual: 5090,  budget: 3661 },
-  { name: 'Subscriptions',    actual: 10453,  budget: 6819 },
-  { name: 'Taxi & Transport', actual: 4408,  budget: 3089 },
-  { name: 'Vacation',         actual: 34910, budget: 24524 },
+  { name: 'Amazon',           actual: 12265, budget: 9073 },
+  { name: 'Auto',             actual: 2654,  budget: 2056 },
+  { name: 'Cash',             actual: 11495, budget: 5016 },
+  { name: 'Charity',          actual: 2376,  budget: 3986 },
+  { name: 'Clothing',         actual: 29393, budget: 22500 },
+  { name: 'Computer',         actual: 234,   budget: 161 },
+  { name: 'Dining',           actual: 17898, budget: 13213 },
+  { name: 'Gifts Given',      actual: 5332,  budget: 3926 },
+  { name: 'Household',        actual: 1584,  budget: 2907 },
+  { name: 'Misc',             actual: 189,   budget: 142 },
+  { name: 'Movies',           actual: 9134,  budget: 6788 },
+  { name: 'Personal Care',    actual: 5090,  budget: 4551 },
+  { name: 'Subscriptions',    actual: 10453,  budget: 7651 },
+  { name: 'Taxi & Transport', actual: 4408,  budget: 3313 },
+  { name: 'Vacation',         actual: 34910, budget: 21588 },
 ]
 
 export const fixed: Category[] = [
-  { name: 'Condo Dues',    actual: 12159, budget: 14891 },
-  { name: 'Groceries',     actual: 11202, budget: 11774 },
-  { name: 'Health Care',   actual: 7594,  budget: 8497 },
+  { name: 'Condo Dues',    actual: 12159, budget: 14895 },
+  { name: 'Groceries',     actual: 11202, budget: 12647 },
+  { name: 'Health Care',   actual: 7594,  budget: 8046 },
   { name: 'Home Insurance', actual: 4439, budget: 4439 },
-  { name: 'Mortgage',      actual: 18820, budget: 20532 },
-  { name: 'Property Tax',  actual: 11226,  budget: 10320 },
-  { name: 'Utilities',     actual: 6005,  budget: 6944 },
+  { name: 'Mortgage',      actual: 18820, budget: 20530 },
+  { name: 'Property Tax',  actual: 11226,  budget: 10209 },
+  { name: 'Utilities',     actual: 6005,  budget: 6825 },
   { name: 'Other Fixed',   actual: 517,   budget: 538 },
 ]
 
