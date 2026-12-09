@@ -1,0 +1,126 @@
+"""Build src/data/week.ts from a Quicken "Category Transaction" CSV export.
+
+Run (by Claude at each weekly drop):
+  python3 scripts/build_week.py <export.csv> [--end YYYY-MM-DD]
+
+The week is the 7 days ending on --end (default: the export's last date).
+One-off decisions and weekly notes come from src/data/oneoffs.json.
+Only aggregates and this week's transactions are written: the site is public.
+"""
+import csv, json, re, sys
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+
+ROOT = __file__.rsplit('/scripts/', 1)[0]
+ONEOFF_MIN = 250.0                      # single charge this big = one-off candidate
+YEARLY_PAYEES = ['quicken']             # yearly bills, always one-offs
+VIEW_FIXED = {'Groceries', 'Health Care'}
+
+def category(path):
+    p = path.split('/')
+    if p[0] != 'Expenses': return None
+    if p[1] == 'Discretionary Spending':
+        c = p[2]
+        if c == 'Vacation': return None
+        return {'Taxi and Other transport': 'Taxi & Transport'}.get(c, c)
+    if p[2] == 'Groceries': return 'Groceries'
+    if p[2] == 'Health Care Expenses' and 'Dental' not in path: return 'Health Care'
+    return None
+
+CLEAN = [
+    (r'^ATM WITHDRAWAL|^NON-WF ATM', 'ATM Withdrawal'), (r'^Cash eWithdrawal in Branch', 'Branch Withdrawal'),
+    (r'^OPERA PLAZA', 'Opera Plaza Cinema'), (r'^Sf Chronicle', 'SF Chronicle'), (r'^Laz Parking', 'LAZ Parking'),
+    (r'^Kaiser Permanente', 'Kaiser Permanente (Medicare premium)'), (r'^Fitness Sf', 'Fitness SF Fillmore'),
+    (r'^SPO\*CAFELATAZA', 'Café La Taza'), (r'^Tst\*papalote', 'Papalote Mexican Grill'), (r'^Paypal$', 'PayPal'),
+    (r'^ZINGERMAN', "Zingerman's Mail Order"), (r'^D&m Wine', 'D&M Wine and Liquor'), (r'^FRIENDS LIQUOR', 'Friends Liquor'),
+    (r'^ELBOWCHOCOLATES', 'Elbow Chocolates'), (r'^Jacquie Lawson', 'Jacquie Lawson'), (r'^SP RUTI', 'Ruti.com'),
+    (r'^SETRAK', "Setrak's Watch Repair"), (r'^Sp Mio', 'Sp Mio'), (r'^FILLMOREFLORIST', 'Fillmore Florist'),
+]
+def clean(payee):
+    for pat, name in CLEAN:
+        if re.search(pat, payee, re.I): return name
+    p = re.sub(r'^(TST\* ?|Tst\* ?|SP |SPO\*|SQ \*)', '', payee).strip()
+    p = re.sub(r'\s+\d+$', '', p)
+    if p.isupper(): p = p.title().replace("'S", "'s")
+    return p
+
+def read(path):
+    rows = list(csv.reader(open(path, encoding='utf-8-sig')))
+    last = re.search(r'-\s*(\d+/\d+/\d{4})', rows[1][0]).group(1)
+    stack, out = [], []
+    for r in rows[6:]:
+        r = r + [''] * 6
+        if r[0] and not r[0].startswith('Total'): stack = [r[0].strip()]; continue
+        if r[1] and not r[2]:
+            lvl = r[1].count(' - '); nm = r[1].replace(' - ', '').strip()
+            if not nm.startswith('Total'): stack = stack[:lvl + 1] + [nm]
+            continue
+        if r[2]:
+            c = category('/'.join(stack))
+            if c:
+                amt = -float(r[5].replace(',', ''))
+                out.append(dict(d=datetime.strptime(r[2], '%m/%d/%y').date(), c=c, a=round(amt, 2), p=clean(r[4])))
+    return out, datetime.strptime(last, '%m/%d/%Y').date()
+
+def is_oneoff(t):
+    return t['a'] >= ONEOFF_MIN or any(y in t['p'].lower() for y in YEARLY_PAYEES)
+def oid(t): return f"{t['d'].isoformat()}|{t['p']}|{t['a']:.2f}"
+def lbl(s, e): return f"{s:%b} {s.day} – {e:%b} {e.day}, {e.year}"
+
+def main():
+    src = sys.argv[1]
+    txns, last = read(src)
+    end = date.fromisoformat(sys.argv[sys.argv.index('--end') + 1]) if '--end' in sys.argv else last
+    start = end - timedelta(days=6); mstart = end.replace(day=1)
+    cfg = json.load(open(f'{ROOT}/src/data/oneoffs.json'))
+    yearly = lambda t: any(y in t['p'].lower() for y in YEARLY_PAYEES)
+    def split(ts):
+        ev = defaultdict(float); oo = []
+        for t in ts:
+            if is_oneoff(t):
+                oo.append(dict(id=oid(t), date=f"{t['d'].month}/{t['d'].day}", iso=t['d'].isoformat(), description=t['p'],
+                               category=t['c'], amount=t['a'], yearly=yearly(t)))
+            else: ev[t['c']] += t['a']
+        return {k: round(v, 2) for k, v in ev.items()}, oo
+    week = [t for t in txns if start <= t['d'] <= end]
+    mtd_ev, mtd_oo = split([t for t in txns if mstart <= t['d'] <= end])
+    weeks = []
+    for i in range(9, -1, -1):
+        e = end - timedelta(days=7 * i); s = e - timedelta(days=6)
+        ev, oo = split([t for t in txns if s <= t['d'] <= e])
+        weeks.append(dict(label=f"{s:%b} {s.day}", everyday=round(sum(ev.values()), 2), oneOffIds=[o['id'] for o in oo]))
+    rs = end - timedelta(days=90)
+    rr = defaultdict(float)
+    # Usual pace: everything except one-offs that are spread (yearly bills or decided 'spread'),
+    # which count at 1/12. Undecided big buys stay in, since they recur (e.g. clothing orders).
+    for t in txns:
+        if rs <= t['d'] <= end:
+            spread = is_oneoff(t) and (yearly(t) or cfg['decisions'].get(oid(t)) == 'spread')
+            rr[t['c']] += (t['a'] / 12 if spread else t['a']) / 91
+    year = []
+    for m in range(1, end.month):
+        ms = [t for t in txns if t['d'].month == m and t['d'].year == end.year]
+        year.append(dict(month=date(end.year, m, 1).strftime('%b'), everyday=round(sum(t['a'] for t in ms if not is_oneoff(t))),
+                         oneOffs=round(sum(t['a'] for t in ms if is_oneoff(t)))))
+    # every one-off the app or email may need (this month + the 10 tallied weeks)
+    allo = {}
+    for t in txns:
+        if is_oneoff(t) and t['d'] >= min(end - timedelta(days=69), mstart): 
+            o = split([t])[1][0]; o['decision'] = cfg['decisions'].get(o['id']) or ('spread' if o['yearly'] else None); allo[o['id']] = o
+    data = dict(
+        week=dict(start=start.isoformat(), end=end.isoformat(), label=lbl(start, end), exportDate=last.isoformat(),
+                  monthLabel=f"{end:%B}", day=end.day),
+        weekTransactions=[dict(date=f"{t['d'].month}/{t['d'].day}", description=t['p'], category=t['c'], amount=t['a'])
+                          for t in sorted(week, key=lambda t: t['d'])],
+        weekEveryday=split(week)[0], weekOneOffIds=[o['id'] for o in split(week)[1]],
+        monthEveryday=mtd_ev, monthOneOffIds=[o['id'] for o in mtd_oo],
+        recentWeeks=weeks, dailyRunRate={k: round(v, 2) for k, v in rr.items()},
+        yearByMonth=year, oneOffs=list(allo.values()), notes=cfg.get('notes', {}))
+    body = json.dumps(data, indent=1, ensure_ascii=False)
+    open(f'{ROOT}/src/data/week.ts', 'w').write(
+        f"// GENERATED by scripts/build_week.py from the Quicken export of {last}. Do not edit by hand:\n"
+        f"// change src/data/oneoffs.json and re-run the script.\nimport type {{ WeekData }} from './insights.ts'\n"
+        f"export const weekData: WeekData = {body}\n")
+    print('week', lbl(start, end), '| txns', len(week), '| one-offs', len(allo))
+    for o in allo.values(): print('  one-off', o['id'], o['decision'])
+main()

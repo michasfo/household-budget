@@ -4,18 +4,23 @@ import { KpiCard } from './components/KpiCard'
 import { BudgetRow } from './components/BudgetRow'
 import { MonthlyChart } from './components/MonthlyChart'
 import { WeeklyTransactions } from './components/WeeklyTransactions'
+import { ThisWeek } from './components/ThisWeek'
+import { weekData } from './data/week.ts'
 import { ThemeToggle } from './components/ThemeToggle'
 import {
   discretionary, fixed, allCategories,
   totalActual, totalBudget, proratedBudget,
   discActual, fixActual, PRORATE_FRAC, MONTHS_ELAPSED,
-  WEEK_LABEL,
 } from './data/budget'
 
-type Tab = 'budget' | 'weekly'
+type Tab = 'week' | 'txns' | 'budget'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'week', label: 'This Week' }, { id: 'txns', label: 'Transactions' }, { id: 'budget', label: 'Annual Budget' },
+]
+const updated = new Date(weekData.week.exportDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 function App() {
-  const [tab, setTab] = useState<Tab>('budget')
+  const [tab, setTab] = useState<Tab>('week')
   const pctUsed = Math.round((totalActual / proratedBudget) * 100)
   const diff = proratedBudget - totalActual
   const overCount = allCategories.filter(c => {
@@ -25,15 +30,33 @@ function App() {
 
   return (
     <div className="max-w-[880px] mx-auto px-4 pb-12">
+      <header className="pt-8 pb-4 flex justify-between items-center">
+        <div className="text-[17px] font-semibold">Our Spending</div>
+        <ThemeToggle />
+      </header>
+      <div className="flex gap-1 bg-bg-soft rounded-full p-1 mb-6 w-fit mx-auto" role="tablist">
+        {TABS.map(t => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+            className={`px-3.5 min-h-[40px] whitespace-nowrap rounded-full text-[14px] font-medium transition-colors cursor-pointer border-0 ${
+              tab === t.id ? 'bg-card text-text shadow-[0_1px_3px_rgba(0,0,0,0.08)]' : 'bg-transparent text-text-muted'}`}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'week' && <ThisWeek />}
+      {tab === 'txns' && <WeeklyTransactions />}
+      {tab === 'budget' && (
+        <>
       {/* Header */}
-      <header className="pt-10 pb-2">
+      <header className="pt-2 pb-2">
         <div className="flex justify-between items-start">
           <BlurFade delay={0}>
             <div className="text-[13px] text-text-muted uppercase tracking-[0.06em] mb-2">
-              Week of {WEEK_LABEL} · YTD through Nov 16
+              Year to date through {updated}
             </div>
           </BlurFade>
-          <ThemeToggle />
+          
         </div>
         <BlurFade delay={0.05}>
           <h1 className="font-title text-[32px] font-normal leading-tight m-0">
@@ -86,32 +109,6 @@ function App() {
         />
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-bg-soft rounded-full p-1 mb-8 w-fit">
-        <button
-          onClick={() => setTab('budget')}
-          className={`px-5 py-2 rounded-full text-[14px] font-medium transition-colors cursor-pointer border-0 ${
-            tab === 'budget'
-              ? 'bg-card text-tab-budget shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-              : 'bg-transparent text-tab-budget'
-          }`}
-        >
-          Annual Budget
-        </button>
-        <button
-          onClick={() => setTab('weekly')}
-          className={`px-5 py-2 rounded-full text-[14px] font-medium transition-colors cursor-pointer border-0 ${
-            tab === 'weekly'
-              ? 'bg-card text-tab-weekly shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-              : 'bg-transparent text-tab-weekly'
-          }`}
-        >
-          This Week
-        </button>
-      </div>
-
-      {tab === 'budget' ? (
-        <>
           {/* Discretionary */}
           <BlurFade delay={0.15} inView>
             <h2 className="font-title text-[22px] font-normal mt-2 mb-1">
@@ -150,8 +147,6 @@ function App() {
           </BlurFade>
           <MonthlyChart />
         </>
-      ) : (
-        <WeeklyTransactions />
       )}
 
       {/* Footer */}
@@ -161,7 +156,7 @@ function App() {
           ${Math.round(totalBudget / 12).toLocaleString()} · Weekly target:{' '}
           ${Math.round(totalBudget / 52).toLocaleString()}
           <br />
-          Categories from Quicken · Updated Nov 16, 2026
+          Categories from Quicken · Updated {updated}
         </footer>
       </BlurFade>
     </div>

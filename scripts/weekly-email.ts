@@ -1,77 +1,82 @@
-// Builds the Weekly Spending Report email HTML from src/data/budget.ts.
+// Builds the weekly scorecard email (Design B) from src/data/week.ts.
 // Run: node scripts/weekly-email.ts > weekly-email.html   (Node 22.6+)
+// The first line is an HTML comment holding the subject line.
 // Recipients (from Nov 16, 2026): fedormf@gmail.com, nettaffedor@gmail.com
 // Delivery: save as a Gmail DRAFT and notify Michael; he reviews and sends himself (from Nov 16, 2026).
 // Timing: build the email ONLY when Michael drops a new weekly Quicken export — never on a schedule (from Nov 23, 2026).
-import {
-  weeklyCategories, weeklyTotal, weeklyBudgetTarget, discBudget, discretionary, fixed,
-  fmt, WEEK_LABEL, MONTH_LABEL, monthToDate, MONTH_PACE_PCT, paceStatus,
-} from '../src/data/budget.ts'
-import type { WeeklyCategory } from '../src/data/budget.ts'
+import { weekData } from '../src/data/week.ts'
+import { computeInsights, MONTHLY_TARGET, WEEKLY_TARGET, money, money2 } from '../src/data/insights.ts'
 
 const APP_URL = 'https://michasfo.github.io/household-budget/'
-const RED ='#b5292c', GREEN = '#1a7a2e', AMBER = '#8a5a06'
-const allCats = [...discretionary, ...fixed]
-const sum = (wc: WeeklyCategory) => wc.transactions.reduce((s, t) => s + t.amount, 0)
+const OVER = '#B4490F', UNDER = '#1F56C9', MUTED = '#5E5D58', LINE = '#EEEDE8'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&#39;')
-const money2 = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n < 0 ? ' refund' : '')
+const w = weekData.week, M = w.monthLabel
+const x = computeInsights(weekData)
+const year = w.end.slice(0, 4)
+const lastMonth = weekData.yearByMonth.at(-1)?.month ?? ''
 
-function categoryBlock(wc: WeeklyCategory): string {
-  const monthly = Math.round((allCats.find(c => c.name === wc.category)?.budget ?? 0) / 12)
-  const pct = monthly > 0 ? Math.round((monthToDate(wc) / monthly) * 100) : 0
-  const color = { bad: RED, watch: AMBER, good: GREEN }[paceStatus(pct)]
-  const rows = wc.transactions.map((t, i) => {
-    const last = i === wc.transactions.length - 1
-    return `<tr${last ? '' : ' style="border-bottom:1px solid #f0f0f0"'}><td style="padding:4px 0;color:#888${i === 0 ? ';width:50px' : ''}">${t.date}</td><td style="padding:4px 0">${esc(t.description)}</td><td style="text-align:right;padding:4px 0">${money2(t.amount)}</td></tr>`
-  }).join('\n')
-  const table = wc.transactions.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">
-${rows}
-</table>` : `<p style="font-size:12px;color:#bbb;margin:0;font-style:italic">No spending this week</p>`
-  return `
-<h3 style="font-size:14px;font-weight:600;margin:16px 0 2px;color:#555">${esc(wc.category)} — ${fmt(sum(wc))}</h3>
-<p style="font-size:12px;color:#999;margin:0 0 6px">${fmt(monthly)}/mo budget · <span style="color:${color};font-weight:600">${pct}% spent in ${MONTH_LABEL}</span> · ${MONTH_PACE_PCT}% of month gone</p>
-${table}
-`
+const signed = (n: number) => `<span style="color:${n > 0 ? OVER : UNDER};font-weight:600">${n > 0 ? '+' : '−'}${money(n)}</span>`
+const ou = (n: number) => `<span style="color:${n > 0 ? OVER : UNDER}">${money(n)} ${n > 0 ? 'over' : 'under'}</span>`
+const td = 'padding:9px 0;font-size:14px;border-bottom:1px solid ' + LINE
+const row = (label: string, actual: number, target: number | null, last = false) => {
+  const b = last ? 'padding:9px 0;font-size:14px' : td
+  return `<tr><td style="${b}">${label}</td><td style="${b};text-align:right">${money(actual)}</td><td style="${b};text-align:right;color:${MUTED}">${target === null ? '—' : money(target)}</td><td style="${b};text-align:right">${target === null ? `<span style="color:${MUTED}">tracked apart</span>` : signed(actual - target)}</td></tr>`
 }
+const tallyActual = x.weeks.reduce((s, k) => s + k.total, 0)
+const monthVar = x.forecast - MONTHLY_TARGET
 
-const byTotal = (a: WeeklyCategory, b: WeeklyCategory) => sum(b) - sum(a) || monthToDate(b) - monthToDate(a)
-const disc = weeklyCategories.filter(w => w.section === 'discretionary').sort(byTotal)
-const fix = weeklyCategories.filter(w => w.section === 'fixed').sort(byTotal)
-const discTotal = disc.reduce((s, w) => s + sum(w), 0)
-const fixTotal = fix.reduce((s, w) => s + sum(w), 0)
-const discTarget = Math.round(discBudget / 52)
-const fixTarget = weeklyBudgetTarget - discTarget
+const headline = `${M} is on course to finish about ${ou(monthVar)} target` +
+  (Math.abs(x.weekVariance) > 1 ? `, after a ${x.weekVariance > 0 ? `<span style="color:${OVER}">${money(x.weekVariance)}-over</span>` : `<span style="color:${UNDER}">${money(x.weekVariance)}-under</span>`} week.` : '.')
+const subject = `${w.label.replace(/, \d{4}$/, '')} scorecard: week ${money(x.weekVariance)} ${x.weekVariance > 0 ? 'over' : 'under'} · ${M} heading ${money(monthVar)} ${monthVar > 0 ? 'over' : 'under'}`
 
-function diffCell(actual: number, target: number, bold = false) {
-  const over = actual > target
-  return `<td style="text-align:right;padding:8px 0;color:${over ? RED : GREEN};font-weight:${bold ? 700 : 600}">${over ? '+' : '-'}${fmt(Math.abs(actual - target))} ${over ? 'over' : 'under'}</td>`
-}
+const watch = x.watch.map((c, i) => `
+<div style="padding:10px 0;${i < x.watch.length - 1 ? 'border-bottom:1px solid ' + LINE : ''}">
+<div style="display:flex;justify-content:space-between;font-size:15px"><b>${esc(c.name)}</b>&nbsp;<span style="color:${OVER};font-weight:600;float:right">${c.status === 'over' ? `already over · ${money(c.spent)} of ${money(c.budget)}` : `forecast ${money(c.forecast)} of ${money(c.budget)}`}</span></div>
+<div style="font-size:13px;color:${MUTED};margin-top:3px">${esc(c.note ?? `${money(c.spent)} spent so far; at our usual pace ${M} ends near ${money(c.forecast)}.`)}</div>
+</div>`).join('')
+const spare = [...x.onTrack].sort((a, b) => (b.budget - b.forecast) - (a.budget - a.forecast))
+  .filter(c => c.budget - c.forecast >= 1).slice(0, 6).map(c => `${esc(c.name)} ${money(c.budget - c.forecast)}`).join(' · ')
+const tight = x.categories.filter(c => c.status === 'tight').map(c => `${esc(c.name)} is tight (${money(c.budget - c.forecast)} to spare).`).join(' ')
 
-console.log(`
-<h1 style="font-size:22px;font-weight:600;margin-bottom:4px">Weekly Spending Report</h1>
-<p style="color:#888;font-size:14px;margin-top:0">Week of ${WEEK_LABEL} (Mon–Sun)</p>
-<hr style="border:none;border-top:1px solid #ddd;margin:16px 0">
-<h2 style="font-size:17px;font-weight:600;margin-bottom:12px">Summary</h2>
-<table style="width:100%;border-collapse:collapse;font-size:14px">
-<thead><tr style="border-bottom:2px solid #ddd">
-<th style="text-align:left;padding:6px 0;color:#888;font-weight:500"></th>
-<th style="text-align:right;padding:6px 0;color:#888;font-weight:500">Week Total</th>
-<th style="text-align:right;padding:6px 0;color:#888;font-weight:500">Weekly Target</th>
-<th style="text-align:right;padding:6px 0;color:#888;font-weight:500">Difference</th>
-</tr></thead>
+const oneOffs = x.monthOneOffs.map(o => {
+  const how = o.yearly ? `Yearly bill, spread over the year (${money(o.amount / 12)}/mo).`
+    : o.decision === 'spread' ? `Spread over the year (${money(o.amount / 12)}/mo in ${esc(o.category)}).`
+    : o.decision === 'month' ? `Counted in full in ${M}.`
+    : `<b style="color:${OVER}">To decide:</b> counted in ${M} for now. Reply "spread" or "${M}", or tap the button in the app.`
+  return `<div style="display:flex;justify-content:space-between;font-size:14px;line-height:1.45;gap:16px;margin-top:8px"><span><b>${esc(o.description)}, ${o.date}</b> <span style="color:${MUTED}">· ${esc(o.category)}</span><br><span style="color:${MUTED}">${how}</span></span><span style="font-weight:600;white-space:nowrap">${money2(o.amount)}</span></div>`
+}).join('')
+
+const next = x.plan[0]
+
+console.log(`<!-- SUBJECT: ${subject} -->
+<div style="max-width:600px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1B1B19">
+<div style="font-size:13px;color:${MUTED}">Weekly scorecard · ${w.label}</div>
+<h1 style="font-size:24px;line-height:1.3;font-weight:700;margin:6px 0 22px">${headline}</h1>
+
+<h2 style="font-size:17px;font-weight:700;margin:0 0 4px">Scorecard</h2>
+<table style="width:100%;border-collapse:collapse">
+<thead><tr><th style="text-align:left;font-size:12px;font-weight:500;color:${MUTED};padding:6px 0"></th><th style="text-align:right;font-size:12px;font-weight:500;color:${MUTED}">Actual</th><th style="text-align:right;font-size:12px;font-weight:500;color:${MUTED}">Target</th><th style="text-align:right;font-size:12px;font-weight:500;color:${MUTED}">Over / under</th></tr></thead>
 <tbody>
-<tr style="border-bottom:1px solid #eee"><td style="padding:8px 0;font-weight:500">Discretionary</td><td style="text-align:right;padding:8px 0">${fmt(discTotal)}</td><td style="text-align:right;padding:8px 0;color:#888">${fmt(discTarget)}</td>${diffCell(discTotal, discTarget)}</tr>
-<tr style="border-bottom:1px solid #eee"><td style="padding:8px 0;font-weight:500">Fixed (Groceries + Health Care)</td><td style="text-align:right;padding:8px 0">${fmt(fixTotal)}</td><td style="text-align:right;padding:8px 0;color:#888">${fmt(fixTarget)}</td>${diffCell(fixTotal, fixTarget)}</tr>
-<tr style="border-top:2px solid #ddd"><td style="padding:8px 0;font-weight:700">Total</td><td style="text-align:right;padding:8px 0;font-weight:700">${fmt(weeklyTotal)}</td><td style="text-align:right;padding:8px 0;color:#888;font-weight:700">${fmt(weeklyBudgetTarget)}</td>${diffCell(weeklyTotal, weeklyBudgetTarget, true)}</tr>
+${row('This week', x.weekTotal, WEEKLY_TARGET)}
+${row(`${M} so far`, x.monthSpent, x.evenPace)}
+${row(`${M} forecast`, x.forecast, MONTHLY_TARGET)}
+${row('Last 10 weeks', tallyActual, WEEKLY_TARGET * 10)}
+${row(`${year} so far (Jan–${lastMonth})`, x.yearEveryday + x.yearOneOffs, x.yearTarget)}
+${row(`&nbsp;&nbsp;of which big one-offs ($250+)`, x.yearOneOffs, null, true)}
 </tbody></table>
-<p style="font-size:13px;color:#888;margin-top:4px">Excludes monthly bills (Mortgage, Condo Dues, Telephone, Insurance, Property Tax). "% spent" is ${MONTH_LABEL} to date vs. the full monthly budget; ${MONTH_PACE_PCT}% of the month has gone by. <span style="color:${RED}">Red</span> = already over the month's budget, <span style="color:${AMBER}">amber</span> = ahead of pace.</p>
-<hr style="border:none;border-top:1px solid #ddd;margin:20px 0">
-<h2 style="font-size:17px;font-weight:600;margin-bottom:12px">Discretionary – ${fmt(discTotal)}</h2>
-${disc.map(categoryBlock).join('')}
-<hr style="border:none;border-top:1px solid #ddd;margin:20px 0">
-<h2 style="font-size:17px;font-weight:600;margin-bottom:12px">Fixed (Variable) – ${fmt(fixTotal)}</h2>
-${fix.map(categoryBlock).join('')}
-<hr style="border:none;border-top:1px solid #ddd;margin:20px 0">
-<p style="margin:20px 0 12px"><a href="${APP_URL}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:10px 20px;border-radius:8px">Open Spending App →</a></p>
-<p style="font-size:12px;color:#aaa">Source: Quicken CSV export · <a href="${APP_URL}" style="color:#7c3aed">michasfo.github.io/household-budget</a></p>
-`)
+<p style="font-size:12px;color:${MUTED};line-height:1.45;margin:6px 0 22px">"${M} so far" compares with an even pace (${w.day} of ${x.daysInMonth} days). One-offs we've spread count at 1/12 of their amount.</p>
+
+${next ? `<table style="width:100%;background:#E4ECFB;border-radius:10px;margin-bottom:22px"><tr>
+<td style="padding:16px;font-size:15px;line-height:1.45"><b>Next week's limit</b> (${next.label})<br><span style="color:#3A3A37">Keeps ${M} on target. It re-balances every week.</span></td>
+<td style="padding:16px;text-align:right;font-size:28px;font-weight:700;color:${UNDER};white-space:nowrap">${money(next.limit)}</td></tr></table>` : ''}
+
+${x.watch.length ? `<h2 style="font-size:17px;font-weight:700;margin:0 0 4px">Heading over this month</h2>${watch}` : `<p style="font-size:15px"><b>Every category is on track for ${M}.</b></p>`}
+
+${spare ? `<p style="font-size:14px;line-height:1.5;margin:18px 0"><b>Room to spare:</b> <span style="color:#3A3A37">${spare}.${tight ? ' ' + tight : ''}</span></p>` : ''}
+
+${x.monthOneOffs.length ? `<div style="border:1.5px solid #DAD9D3;border-radius:10px;padding:14px 16px;margin:18px 0">
+<h2 style="font-size:15px;font-weight:700;margin:0">One-offs in ${M} ($250+ or yearly bills)</h2>${oneOffs}</div>` : ''}
+
+<p style="margin:22px 0 12px"><a href="${APP_URL}" style="display:inline-block;background:#1B1B19;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px;border-radius:10px">Open the spending app →</a></p>
+<p style="font-size:12px;color:${MUTED};line-height:1.45">Targets: 2027 budget for categories we can steer week to week (no Vacation, no monthly bills): ${money(WEEKLY_TARGET)} a week, ${money(MONTHLY_TARGET)} a month. Forecast = spent so far plus our usual pace over the last 13 weeks (one-offs we've spread count at 1/12). Source: Quicken export ${w.exportDate}.</p>
+</div>`)

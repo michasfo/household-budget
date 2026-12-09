@@ -22,6 +22,11 @@
   --color-bar-track: rgba(0, 0, 0, 0.05);
   --color-tab-budget: #7c3aed;
   --color-tab-weekly: #dc2626;
+  --color-over: #b4490f;
+  --color-over-bg: #fbeadf;
+  --color-under: #1f56c9;
+  --color-under-bg: #e4ecfb;
+  --color-hero: #1b1b19;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -44,6 +49,11 @@
     --color-bar-track: rgba(255, 255, 255, 0.06);
     --color-tab-budget: #a78bfa;
     --color-tab-weekly: #f87171;
+    --color-over: #f0a36f;
+    --color-over-bg: rgba(240, 163, 111, 0.14);
+    --color-under: #8fb0ff;
+    --color-under-bg: rgba(143, 176, 255, 0.14);
+    --color-hero: #262624;
     color-scheme: dark;
   }
 }
@@ -64,6 +74,11 @@
   --color-bar-track: rgba(255, 255, 255, 0.06);
   --color-tab-budget: #a78bfa;
   --color-tab-weekly: #f87171;
+  --color-over: #f0a36f;
+  --color-over-bg: rgba(240, 163, 111, 0.14);
+  --color-under: #8fb0ff;
+  --color-under-bg: rgba(143, 176, 255, 0.14);
+  --color-hero: #262624;
   color-scheme: dark;
 }
 
