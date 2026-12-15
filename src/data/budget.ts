@@ -21,7 +21,7 @@ export const discretionary: Category[] = [
   { name: 'Charity',          actual: 2376,  budget: 3986 },
   { name: 'Clothing',         actual: 29407, budget: 22500 },
   { name: 'Computer',         actual: 234,   budget: 161 },
-  { name: 'Dining',           actual: 18230, budget: 13213 },
+  { name: 'Dining',           actual: 18058, budget: 13213 },
   { name: 'Gifts Given',      actual: 5613,  budget: 4185 },
   { name: 'Household',        actual: 1584,  budget: 2967 },
   { name: 'Misc',             actual: 189,   budget: 142 },
@@ -35,7 +35,7 @@ export const discretionary: Category[] = [
 export const fixed: Category[] = [
   { name: 'Condo Dues',    actual: 12159, budget: 14895 },
   { name: 'Groceries',     actual: 11324, budget: 12647 },
-  { name: 'Health Care',   actual: 7784,  budget: 8046 },
+  { name: 'Health Care',   actual: 7956,  budget: 8046 },
   { name: 'Home Insurance', actual: 4439, budget: 4439 },
   { name: 'Mortgage',      actual: 20531, budget: 20530 },
   { name: 'Property Tax',  actual: 11226,  budget: 10209 },

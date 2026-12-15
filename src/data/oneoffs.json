@@ -1,5 +1,5 @@
 {
- "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category. Recurring = big regular bills that are never one-offs.",
+ "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category. Recurring = big regular bills that are never one-offs. Recategorize = fixes for transactions filed under the wrong category in an export already received.",
  "decisions": {
   "2026-12-06|Dermatology Medical Group|300.00": "spread",
   "2026-12-06|Quicken|107.76": "spread"
@@ -16,6 +16,15 @@
    "payee": "PayPal",
    "category": "Subscriptions",
    "what": "Liberty Hill Studio monthly rent, about $250–280 depending on shared supplies"
+  }
+ ],
+ "recategorize": [
+  {
+   "date": "2026-12-13",
+   "payee": "Bay Area Foot Care",
+   "amount": 172.42,
+   "category": "Health Care",
+   "why": "Filed under Dining by mistake; fixed in Quicken 12/14"
   }
  ]
 }

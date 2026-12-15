@@ -236,7 +236,7 @@ export const weekData: WeekData = {
   {
    "date": "12/13",
    "description": "Bay Area Foot Care",
-   "category": "Dining",
+   "category": "Health Care",
    "amount": 172.42
   },
   {
@@ -274,10 +274,10 @@ export const weekData: WeekData = {
   "Taxi & Transport": 69.82,
   "Personal Care": 45.9,
   "Movies": 82.52,
-  "Health Care": 190.0,
+  "Health Care": 362.42,
   "Groceries": 13.54,
   "Gifts Given": 31.17,
-  "Dining": 324.99,
+  "Dining": 152.57,
   "Clothing": 14.24,
   "Cash": 60.0,
   "Amazon": 119.96
@@ -290,12 +290,12 @@ export const weekData: WeekData = {
   "Subscriptions": 273.6,
   "Personal Care": 251.0,
   "Movies": 185.75,
-  "Health Care": 289.0,
+  "Health Care": 461.42,
   "Household": 110.46,
   "Groceries": 280.94,
   "Gifts Given": 139.31,
   "Auto": 68.22,
-  "Dining": 651.58,
+  "Dining": 479.16,
   "Clothing": 49.24,
   "Cash": 460.0,
   "Amazon": 334.31
@@ -384,7 +384,7 @@ export const weekData: WeekData = {
   "Cash": 24.81,
   "Charity": 1.65,
   "Clothing": 57.08,
-  "Dining": 25.75,
+  "Dining": 23.86,
   "Gifts Given": 31.42,
   "Household": 5.88,
   "Misc": 0.11,
@@ -393,7 +393,7 @@ export const weekData: WeekData = {
   "Subscriptions": 20.68,
   "Taxi & Transport": 8.39,
   "Groceries": 20.82,
-  "Health Care": -4.15,
+  "Health Care": -2.26,
   "Computer": 0.1
  },
  "yearByMonth": [

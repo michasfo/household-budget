@@ -115,6 +115,11 @@ def main():
         txns = [t for t in hist if t['d'] < first] + [t for t in new if (t['d'], t['raw'], t['a']) not in vac]
     else:
         txns, last = read(src)
+    # Corrections made in Quicken after the export was taken
+    for fx in json.load(open(f'{ROOT}/src/data/oneoffs.json')).get('recategorize', []):
+        for t in txns:
+            if t['d'].isoformat() == fx['date'] and t['p'] == fx['payee'] and abs(t['a'] - fx['amount']) < 0.005:
+                t['c'] = fx['category']
     end = date.fromisoformat(sys.argv[sys.argv.index('--end') + 1]) if '--end' in sys.argv else last
     start = end - timedelta(days=6); mstart = end.replace(day=1)
     cfg = json.load(open(f'{ROOT}/src/data/oneoffs.json'))
