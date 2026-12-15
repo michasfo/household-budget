@@ -34,7 +34,8 @@ CLEAN = [
     (r'^SPO\*CAFELATAZA', 'Café La Taza'), (r'^Tst\*papalote', 'Papalote Mexican Grill'), (r'^Paypal$', 'PayPal'),
     (r'^ZINGERMAN', "Zingerman's Mail Order"), (r'^D&m Wine', 'D&M Wine and Liquor'), (r'^FRIENDS LIQUOR', 'Friends Liquor'),
     (r'^ELBOWCHOCOLATES', 'Elbow Chocolates'), (r'^Jacquie Lawson', 'Jacquie Lawson'), (r'^SP RUTI', 'Ruti.com'),
-    (r'^SETRAK', "Setrak's Watch Repair"), (r'^Sp Mio', 'Sp Mio'), (r'^FILLMOREFLORIST', 'Fillmore Florist'),
+    (r'^SETRAK', "Setrak's Watch Repair"), (r'^Sp Mio', 'Sp Mio'), (r'^FILLMOREFLORIST', 'Fillmore Florist'), (r'^KP RX', 'Kaiser Pharmacy'),
+    (r'NATIONALTHEATRE', 'National Theatre'), (r'^PRESIDIO LIQUORS', 'Presidio Liquors & Grocery'), (r'^SWEET MAPLE', 'Sweet Maple'),
 ]
 def clean(payee):
     for pat, name in CLEAN:
@@ -66,6 +67,36 @@ def read(path):
 RECURRING = json.load(open(f'{ROOT}/src/data/oneoffs.json')).get('recurring', [])
 def recurring(t):
     return any(r['payee'].lower() == t['p'].lower() and r['category'] == t['c'] for r in RECURRING)
+# "Transactions by Month" exports list only the leaf category name
+LEAF = {'Amazon': 'Amazon', 'Auto': 'Auto', 'Fuel': 'Auto', 'Cash': 'Cash', 'Charity': 'Charity', 'Clothing': 'Clothing',
+        'Computer': 'Computer', 'Dining': 'Dining', 'Gifts Given': 'Gifts Given', 'Household': 'Household', 'Misc': 'Misc',
+        'Movies': 'Movies', 'Personal Care': 'Personal Care', 'Subscriptions': 'Subscriptions',
+        'Taxi and Other transport': 'Taxi & Transport', 'Groceries': 'Groceries', 'Health Care Expenses': 'Health Care',
+        "Mike's Medicare Premiums": 'Health Care', 'Medicine': 'Health Care', 'Doctor': 'Health Care'}
+def read_monthly(path):
+    rows = list(csv.reader(open(path, encoding='utf-8-sig')))
+    last = re.search(r'-\s*(\d+/\d+/\d{4})', rows[1][0]).group(1)
+    out = []
+    for r in rows[7:]:
+        r = r + [''] * 7
+        if r[2] and r[5] in LEAF:
+            amt = -float(r[6].replace(',', ''))
+            out.append(dict(d=datetime.strptime(r[2], '%m/%d/%y').date(), c=LEAF[r[5]], a=round(amt, 2), p=clean(r[4]), raw=r[4]))
+    return out, datetime.strptime(last, '%m/%d/%Y').date()
+
+def read_vacation(path):
+    rows = list(csv.reader(open(path, encoding='utf-8-sig'))); stack, out = [], []
+    for r in rows[6:]:
+        r = r + [''] * 6
+        if r[0] and not r[0].startswith('Total'): stack = [r[0].strip()]; continue
+        if r[1] and not r[2]:
+            lvl = r[1].count(' - '); nm = r[1].replace(' - ', '').strip()
+            if not nm.startswith('Total'): stack = stack[:lvl + 1] + [nm]
+            continue
+        if r[2] and 'Vacation' in stack:
+            out.append(dict(d=datetime.strptime(r[2], '%m/%d/%y').date(), raw=r[4], a=round(-float(r[5].replace(',', '')), 2)))
+    return out
+
 def is_oneoff(t):
     if recurring(t): return False
     return t['a'] >= ONEOFF_MIN or any(y in t['p'].lower() for y in YEARLY_PAYEES)
@@ -74,7 +105,16 @@ def lbl(s, e): return f"{s:%b} {s.day} – {e:%b} {e.day}, {e.year}"
 
 def main():
     src = sys.argv[1]
-    txns, last = read(src)
+    if open(src, encoding='utf-8-sig').readline().startswith('Transactions by Month'):
+        # Itemizes only the latest month: take earlier history from a full Category Transaction export
+        new, last = read_monthly(src)
+        hist, _ = read(sys.argv[sys.argv.index('--history') + 1])
+        first = min(t['d'] for t in new).replace(day=1)
+        # Leaf names can't tell Vacation dining from Dining: drop anything the history export filed under Vacation
+        vac = {(t['d'], t['raw'], t['a']) for t in read_vacation(sys.argv[sys.argv.index('--history') + 1])}
+        txns = [t for t in hist if t['d'] < first] + [t for t in new if (t['d'], t['raw'], t['a']) not in vac]
+    else:
+        txns, last = read(src)
     end = date.fromisoformat(sys.argv[sys.argv.index('--end') + 1]) if '--end' in sys.argv else last
     start = end - timedelta(days=6); mstart = end.replace(day=1)
     cfg = json.load(open(f'{ROOT}/src/data/oneoffs.json'))
