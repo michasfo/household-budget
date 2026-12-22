@@ -144,6 +144,7 @@ def finish(txns, last):
             if t['d'].isoformat() == fx['date'] and t['p'] == fx['payee'] and abs(t['a'] - fx['amount']) < 0.005:
                 t['c'] = fx['category']
     end = date.fromisoformat(sys.argv[sys.argv.index('--end') + 1]) if '--end' in sys.argv else last
+    last = min(last, end)  # 'This Year' reports are headed through 12/31
     start = end - timedelta(days=6); mstart = end.replace(day=1)
     cfg = json.load(open(f'{ROOT}/src/data/oneoffs.json'))
     yearly = lambda t: any(y in t['p'].lower() for y in YEARLY_PAYEES)
