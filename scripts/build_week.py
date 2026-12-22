@@ -19,9 +19,11 @@ VIEW_FIXED = {'Groceries', 'Health Care'}
 def category(path):
     p = path.split('/')
     if p[0] != 'Expenses': return None
+    if len(p) < 3:  # top-level categories directly under Expenses (e.g. a second Personal Care)
+        return 'Personal Care' if p[1] == 'Personal Care' else None
     if p[1] == 'Discretionary Spending':
         c = p[2]
-        if c == 'Vacation': return None
+        if c in ('Vacation', 'Telephone'): return None  # Telephone is budgeted under Utilities
         return {'Taxi and Other transport': 'Taxi & Transport'}.get(c, c)
     if p[2] == 'Groceries': return 'Groceries'
     if p[2] == 'Health Care Expenses' and 'Dental' not in path: return 'Health Care'
