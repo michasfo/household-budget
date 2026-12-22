@@ -35,7 +35,7 @@ CLEAN = [
     (r'^ZINGERMAN', "Zingerman's Mail Order"), (r'^D&m Wine', 'D&M Wine and Liquor'), (r'^FRIENDS LIQUOR', 'Friends Liquor'),
     (r'^ELBOWCHOCOLATES', 'Elbow Chocolates'), (r'^Jacquie Lawson', 'Jacquie Lawson'), (r'^SP RUTI', 'Ruti.com'),
     (r'^SETRAK', "Setrak's Watch Repair"), (r'^Sp Mio', 'Sp Mio'), (r'^FILLMOREFLORIST', 'Fillmore Florist'), (r'^KP RX', 'Kaiser Pharmacy'),
-    (r'NATIONALTHEATRE', 'National Theatre'), (r'^PRESIDIO LIQUORS', 'Presidio Liquors & Grocery'), (r'^SWEET MAPLE', 'Sweet Maple'),
+    (r'NATIONALTHEATRE', 'National Theatre'), (r'roxie Theater$', 'Roxie Theater'), (r'^CINEMASFBAY', 'CinemaSF'), (r'TELEBOB', 'Telebob Substack'), (r'^PRESIDIO LIQUORS', 'Presidio Liquors & Grocery'), (r'^SWEET MAPLE', 'Sweet Maple'),
 ]
 def clean(payee):
     for pat, name in CLEAN:
@@ -108,6 +108,18 @@ def main():
     if open(src, encoding='utf-8-sig').readline().startswith('Transactions by Month'):
         # Itemizes only the latest month: take earlier history from a full Category Transaction export
         new, last = read_monthly(src)
+        if '--history' not in sys.argv:
+            # Full-year "Transactions by Month" file with no Category Transaction export to sort out Vacation:
+            # drop Paris-trip Dining, Clothing and Health Care (Quicken files those under Vacation), keeping
+            # SF payees, and keep last week's closed-month totals (built from the full export) for the year tally.
+            cfg0 = json.load(open(f'{ROOT}/src/data/oneoffs.json'))
+            trips = [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in cfg0.get('trips', [])]
+            keep = [k.lower() for k in cfg0.get('tripKeep', [])]
+            def vac(t):
+                return (any(a <= t['d'] <= b for a, b in trips) and t['c'] in ('Dining', 'Clothing', 'Health Care')
+                        and not any(k in t['raw'].lower() for k in keep))
+            main.prev_year = prev_year()
+            return finish([t for t in new if not vac(t)], last)
         hist, _ = read(sys.argv[sys.argv.index('--history') + 1])
         first = min(t['d'] for t in new).replace(day=1)
         # Leaf names can't tell Vacation dining from Dining: drop anything the history export filed under Vacation
@@ -115,6 +127,15 @@ def main():
         txns = [t for t in hist if t['d'] < first] + [t for t in new if (t['d'], t['raw'], t['a']) not in vac]
     else:
         txns, last = read(src)
+    return finish(txns, last)
+
+def prev_year():
+    try:
+        t = open(f'{ROOT}/src/data/week.ts').read()
+        return json.loads(t[t.index('= {') + 2:])['yearByMonth']
+    except Exception: return []
+
+def finish(txns, last):
     # Corrections made in Quicken after the export was taken
     for fx in json.load(open(f'{ROOT}/src/data/oneoffs.json')).get('recategorize', []):
         for t in txns:
@@ -148,7 +169,9 @@ def main():
             spread = is_oneoff(t) and (yearly(t) or cfg['decisions'].get(oid(t)) == 'spread')
             rr[t['c']] += (t['a'] / 12 if spread else t['a']) / 91
     year = []
+    kept = {y['month']: y for y in getattr(main, 'prev_year', [])}
     for m in range(1, end.month):
+        if date(end.year, m, 1).strftime('%b') in kept: year.append(kept[date(end.year, m, 1).strftime('%b')]); continue
         ms = [t for t in txns if t['d'].month == m and t['d'].year == end.year]
         year.append(dict(month=date(end.year, m, 1).strftime('%b'), everyday=round(sum(t['a'] for t in ms if not is_oneoff(t))),
                          oneOffs=round(sum(t['a'] for t in ms if is_oneoff(t)))))

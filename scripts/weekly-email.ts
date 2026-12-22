@@ -66,7 +66,7 @@ ${row(`&nbsp;&nbsp;of which big one-offs ($250+)`, x.yearOneOffs, null, true)}
 </tbody></table>
 <p style="font-size:12px;color:${MUTED};line-height:1.45;margin:6px 0 22px">"${M} so far" compares with an even pace (${w.day} of ${x.daysInMonth} days). One-offs we've spread count at 1/12 of their amount.</p>
 
-${next ? `<table style="width:100%;background:#E4ECFB;border-radius:10px;margin-bottom:22px"><tr>
+${next ? `<table bgcolor="#E4ECFB" style="width:100%;background-color:#E4ECFB;border-radius:10px;margin-bottom:22px"><tr>
 <td style="padding:16px;font-size:15px;line-height:1.45"><b>Next week's limit</b> (${next.label})<br><span style="color:#3A3A37">Keeps ${M} on target. It re-balances every week.</span></td>
 <td style="padding:16px;text-align:right;font-size:28px;font-weight:700;color:${UNDER};white-space:nowrap">${money(next.limit)}</td></tr></table>` : ''}
 
@@ -77,6 +77,9 @@ ${spare ? `<p style="font-size:14px;line-height:1.5;margin:18px 0"><b>Room to sp
 ${x.monthOneOffs.length ? `<div style="border:1.5px solid #DAD9D3;border-radius:10px;padding:14px 16px;margin:18px 0">
 <h2 style="font-size:15px;font-weight:700;margin:0">One-offs in ${M} ($250+ or yearly bills)</h2>${oneOffs}</div>` : ''}
 
-<p style="margin:22px 0 12px"><a href="${APP_URL}" style="display:inline-block;background:#1B1B19;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px;border-radius:10px">Open the spending app →</a></p>
+<!-- Gmail drops the "background" shorthand, which left a white button on white: use bgcolor + background-color -->
+<table cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 8px"><tr><td bgcolor="#1B1B19" style="background-color:#1B1B19;border-radius:10px">
+<a href="${APP_URL}" style="display:inline-block;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px">Open the spending app →</a></td></tr></table>
+<p style="font-size:13px;margin:0 0 12px"><a href="${APP_URL}" style="color:${UNDER}">${APP_URL}</a></p>
 <p style="font-size:12px;color:${MUTED};line-height:1.45">Targets: 2027 budget for categories we can steer week to week (no Vacation, no monthly bills): ${money(WEEKLY_TARGET)} a week, ${money(MONTHLY_TARGET)} a month. Forecast = spent so far plus our usual pace over the last 13 weeks (one-offs we've spread count at 1/12). Source: Quicken export ${w.exportDate}.</p>
 </div>`)

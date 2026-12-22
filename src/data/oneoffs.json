@@ -1,15 +1,15 @@
 {
- "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category. Recurring = big regular bills that are never one-offs. Recategorize = fixes for transactions filed under the wrong category in an export already received.",
+ "_about": "One-off decisions: 'spread' = counted at 1/12 a month all year; 'month' = counted in full in its month. Yearly bills (e.g. Quicken) are spread automatically. Undecided one-offs count in full until decided. Notes = this week's advice shown in the app and email, keyed by category. Recurring = big regular bills that are never one-offs. Recategorize = fixes for transactions filed under the wrong category in an export already received. Trips + tripKeep = Paris dates, used only when an export can't tell Vacation from everyday categories: Dining, Clothing and Health Care in those dates are left out unless the payee matches tripKeep.",
  "decisions": {
   "2026-12-06|Dermatology Medical Group|300.00": "spread",
   "2026-12-06|Quicken|107.76": "spread"
  },
  "notes": {
-  "Gifts Given": "Already past December's budget, including the $250 Sound Skincare gift on 12/13. Agree a holiday gift total now.",
-  "Cash": "$460 withdrawn so far in December, $340 of it in the first week.",
-  "Personal Care": "MAC ($95) and Murad ($46) this month on top of the $100 gym.",
-  "Subscriptions": "About $270 of this each month is Liberty Hill studio rent, which leaves roughly $300 for everything else.",
-  "Household": "Watch repair and books put this past December's budget. Hold other household buys until January."
+  "Charity": "The $1,010 Roxie Theater payment on 12/18 is most of it. If that's a yearly donation, spread it over the year.",
+  "Cash": "$825 withdrawn so far in December, $280 of it on 12/12–14.",
+  "Gifts Given": "Past December's budget, mostly the $250 Sound Skincare gift on 12/13. Agree a holiday gift total now.",
+  "Personal Care": "Maverick West ($235) on 12/16, plus MAC ($95), Murad ($46) and the $100 gym.",
+  "Subscriptions": "CinemaSF ($251) and a Substack ($80) this month on top of the $274 studio rent."
  },
  "recurring": [
   {
@@ -26,5 +26,30 @@
    "category": "Health Care",
    "why": "Filed under Dining by mistake; fixed in Quicken 12/14"
   }
+ ],
+ "trips": [
+  [
+   "2026-05-09",
+   "2026-06-07"
+  ],
+  [
+   "2026-09-11",
+   "2026-10-11"
+  ]
+ ],
+ "tripKeep": [
+  "Woodhouse",
+  "La Taza",
+  "Roam",
+  "Randa",
+  "KP RX",
+  "Kaiser",
+  "Fitness",
+  "Costco",
+  "Mollie",
+  "Friends Liquor",
+  "Amoura",
+  "Dover Street",
+  "Onequince"
  ]
 }
