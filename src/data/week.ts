@@ -478,7 +478,7 @@ export const weekData: WeekData = {
   "Amazon": 23.43,
   "Auto": 1.55,
   "Cash": 28.82,
-  "Charity": 12.75,
+  "Charity": 2.57,
   "Clothing": 57.14,
   "Computer": 0.1,
   "Dining": 28.05,
@@ -486,7 +486,7 @@ export const weekData: WeekData = {
   "Household": 4.91,
   "Movies": 24.37,
   "Personal Care": 19.88,
-  "Subscriptions": 24.19,
+  "Subscriptions": 21.66,
   "Taxi & Transport": 9.21,
   "Groceries": 23.9,
   "Health Care": 21.24
@@ -567,7 +567,7 @@ export const weekData: WeekData = {
    "category": "Charity",
    "amount": 1010.0,
    "yearly": false,
-   "decision": null
+   "decision": "spread"
   },
   {
    "id": "2026-11-18|Sp Mio|268.85",
@@ -627,7 +627,7 @@ export const weekData: WeekData = {
    "category": "Gifts Given",
    "amount": 250.0,
    "yearly": false,
-   "decision": null
+   "decision": "month"
   },
   {
    "id": "2026-11-29|Amazon.com|800.00",
@@ -677,7 +677,7 @@ export const weekData: WeekData = {
    "category": "Subscriptions",
    "amount": 251.0,
    "yearly": false,
-   "decision": null
+   "decision": "spread"
   },
   {
    "id": "2026-11-10|Dermatology Medical Group|250.00",
@@ -741,10 +741,10 @@ export const weekData: WeekData = {
   }
  ],
  "notes": {
-  "Charity": "The $1,010 Roxie Theater payment on 12/18 is most of it. If that's a yearly donation, spread it over the year.",
+  "Charity": "The $1,010 Roxie Theater donation on 12/18 is spread over the year ($84 a month).",
   "Cash": "$825 withdrawn so far in December, $280 of it on 12/12–14.",
-  "Gifts Given": "Past December's budget, mostly the $250 Sound Skincare gift on 12/13. Agree a holiday gift total now.",
+  "Gifts Given": "Past December's budget, mostly the $250 Sound Skincare gift on 12/13, counted in full this month. Agree a holiday gift total now.",
   "Personal Care": "Maverick West ($235) on 12/16, plus MAC ($95), Murad ($46) and the $100 gym.",
-  "Subscriptions": "CinemaSF ($251) and a Substack ($80) this month on top of the $274 studio rent."
+  "Subscriptions": "CinemaSF ($251) is spread over the year; a Substack ($80) came on top of the $274 studio rent."
  }
 }
